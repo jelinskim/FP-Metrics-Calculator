@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FP Metrics Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&family=SUSE:wght@100..800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+  <!--Top bar: project, actions, and live results-->
+  <header class="topbar" role="banner">
+    <div class="topbar-inner">
+      <a class="project" href="#step-1" aria-label="FP Metrics Calculator home">
+        <span class="project-mark" aria-hidden="true">f</span>
+        <span class="project-text">
+          <span class="project-title">FP Metrics Calculator</span>
+          <span class="project-sub">CIS 375 | Function Point Analysis</span>
+        </span>
+      </a>
+
+      <nav class="topbar-actions" aria-label="Project actions">
+        <button id="btn-new" class="actionButton" type="button"
+          title="Start a new project (clears current work)">New</button>
+        <button id="btn-load" class="actionButton" type="button"
+          title="Load a saved project from this browser">Load</button>
+        <button id="btn-save" class="actionButton act-primary" type="button"
+          title="Save the current project to this browser">Save</button>
+        <button id="btn-help" class="actionButton act-ghost" type="button" title="Toggle the help panel"
+          aria-controls="help-panel" aria-expanded="false">Help</button>
+      </nav>
+    </div>
+
+    <!-- Live results sub-top bar area -->
+    <div class="livebar" aria-label="Live calculation results">
+      <div class="live-item">
+        <span class="live-label" data-short="UFP">Unadjusted FP</span>
+        <span class="live-value" id="m-ufp" aria-live="polite">0</span>
+      </div>
+      <div class="live-sep" aria-hidden="true">|</div>
+      <div class="live-item">
+        <span class="live-label">ΣF<sub>i</sub></span>
+        <span class="live-label" data-short="Î£F<sub>i</sub>">Î£F<sub>i</sub></span>
+        <span class="live-value" id="m-sumfi" aria-live="polite">0</span>
+        <span class="live-meta">of 70</span>
+      </div>
+      <div class="live-sep" aria-hidden="true">*</div>
+      <div class="live-item">
+        <span class="live-label" data-short="VAF">VAF</span>
+        <span class="live-value" id="m-vaf" aria-live="polite">0.65</span>
+      </div>
+      <div class="live-sep live-sep-strong" aria-hidden="true">=</div>
+      <div class="live-item live-item-primary">
+        <span class="live-label" data-short="AFP">Adjusted FP</span>
+        <span class="live-value" id="m-afp" aria-live="polite">0.00</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+
+    <!-- ===== Side rail: step navigation + legend ===== -->
+    <aside class="rail" aria-label="Step navigation">
+      <ol class="rail-steps">
+        <li>
+          <a href="#step-1" class="rail-step">
+            <span class="rail-num">1</span>
+            <span class="rail-body">
+              <span class="rail-title">Count function types</span>
+              <span class="rail-meta" id="rail-meta-counts">0 functions counted</span>
+            </span>
+          </a>
+        </li>
+        <li>
+          <a href="#step-2" class="rail-step">
+            <span class="rail-num">2</span>
+            <span class="rail-body">
+              <span class="rail-title">Rate adjustment factors</span>
+              <span class="rail-meta" id="rail-meta-vafs">0 of 14 rated</span>
+            </span>
+          </a>
+        </li>
+        <li>
+          <a href="#step-3" class="rail-step">
+            <span class="rail-num">3</span>
+            <span class="rail-body">
+              <span class="rail-title">Review & save</span>
+              <span class="rail-meta" id="rail-meta-result">No result yet</span>
+            </span>
+          </a>
+        </li>
+      </ol>
+
+      <section class="rail-aside" aria-label="Rating scale legend">
+        <h2 class="rail-aside-title">Rating scale</h2>
+        <dl class="scale">
+          <div>
+            <dt>0</dt>
+            <dd>No influence</dd>
+          </div>
+          <div>
+            <dt>1</dt>
+            <dd>Incidental</dd>
+          </div>
+          <div>
+            <dt>2</dt>
+            <dd>Moderate</dd>
+          </div>
+          <div>
+            <dt>3</dt>
+            <dd>Average</dd>
+          </div>
+          <div>
+            <dt>4</dt>
+            <dd>Significant</dd>
+          </div>
+          <div>
+            <dt>5</dt>
+            <dd>Essential</dd>
+          </div>
+        </dl>
+      </section>
+    </aside>
+
+    <!-- ===== Main content ===== -->
+    <main class="main">
+
+      <!-- STEP 1 -->
+      <section class="step" id="step-1" aria-labelledby="step-1-title">
+        <header class="step-head">
+          <span class="step-eyebrow">Step 01</span>
+          <h2 id="step-1-title" class="step-title">Count function types</h2>
+          <p class="step-lede">
+            Classify every function the application performs by category
+            (<abbr class="tip" title="External Input" data-tip="External Input" tabindex="0">EI</abbr>,
+            <abbr class="tip" title="External Output" data-tip="External Output" tabindex="0">EO</abbr>,
+            <abbr class="tip" title="External Inquiry" data-tip="External Inquiry" tabindex="0">EQ</abbr>,
+            <abbr class="tip" title="Internal Logical File" data-tip="Internal Logical File" tabindex="0">ILF</abbr>,
+            <abbr class="tip" title="External Interface File" data-tip="External Interface File"
+              tabindex="0">EIF</abbr>)
+            and by complexity. The Unadjusted FP total updates as you type.
+          </p>
+        </header>
+
+        <div class="counts-wrap">
+          <table class="counts">
+            <caption class="visually-hidden">Function type counts by complexity level</caption>
+            <thead>
+              <tr>
+                <th scope="col" class="col-type">Function type</th>
+                <th scope="col">Simple</th>
+                <th scope="col">Average</th>
+                <th scope="col">Complex</th>
+                <th scope="col" class="col-subtotal">Subtotal</th>
+              </tr>
+            </thead>
+            <tbody id="counts-body"><!-- rows built by JS --></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- STEP 2 -->
+      <section class="step" id="step-2" aria-labelledby="step-2-title">
+        <header class="step-head">
+          <span class="step-eyebrow">Step 02</span>
+          <h2 id="step-2-title" class="step-title">Rate the 14 adjustment factors</h2>
+          <p class="step-lede">
+            Each factor is a single question. Pick the rating that best describes
+            your project; the sum (ΣF<sub>i</sub>) feeds the formula
+            <code class="formula">VAF = 0.65 + 0.01 * ΣF<sub>i</sub></code>.
+            You may skip any factor - unrated factors count as 0.
+          </p>
+        </header>
+
+        <ol class="vaf-list" id="vaf-list"><!-- rows built by JS --></ol>
+      </section>
+
+      <!-- STEP 3 -->
+      <section class="step" id="step-3" aria-labelledby="step-3-title">
+        <header class="step-head">
+          <span class="step-eyebrow">Step 03</span>
+          <h2 id="step-3-title" class="step-title">Review & save</h2>
+          <p class="step-lede">
+            Your numbers update live as you work - there is nothing to press to
+            "calculate". Save, export, or reset from here.
+          </p>
+        </header>
+
+        <div class="summary">
+          <div class="summary-card">
+            <dl class="summary-dl">
+              <div>
+                <dt>Unadjusted FP</dt>
+                <dd id="s-ufp">0</dd>
+              </div>
+              <div>
+                <dt>ΣF<sub>i</sub></dt>
+                <dd id="s-sumfi">0</dd>
+              </div>
+              <div>
+                <dt>VAF</dt>
+                <dd id="s-vaf">0.65</dd>
+              </div>
+              <div class="summary-primary">
+                <dt>Adjusted FP</dt>
+                <dd id="s-afp">0.00</dd>
+              </div>
+            </dl>
+            <p class="summary-formula">
+              <code>AFP = UFP * VAF = UFP * (0.65 + 0.01 * ΣF<sub>i</sub>)</code>
+            </p>
+          </div>
+
+          <div class="summary-actions">
+            <button class="btn btn-primary" id="btn-save-project" type="button">Save project</button>
+            <button class="btn" id="btn-export-json" type="button">Export JSON</button>
+            <button class="btn" id="btn-export-csv" type="button">Export CSV</button>
+            <button class="btn btn-danger" id="btn-reset" type="button">Reset calculator</button>
+          </div>
+        </div>
+      </section>
+
+      <footer class="foot">
+        <span>CIS 375 | Enhanced FP Metrics Calculator</span>
+      </footer>
+    </main>
+
+    <aside id="help-panel" class="help-panel" aria-labelledby="help-title" aria-hidden="true" inert>
+      <div class="help-panel-shell">
+        <div class="help-panel-header">
+          <div class="help-panel-toolbar">
+            <h2 id="help-title">Help Center</h2>
+
+
+            <button id="btn-close-help" class="help-panel-close" type="button" aria-label="Close help">x</button>
+          </div>
+          <button id="btn-help-topics" class="help-menu-toggle" type="button" aria-controls="help-topic-menu"
+            aria-expanded="false" aria-haspopup="true">
+            <span class="help-menu-icon" aria-hidden="true">
+              <span></span>
+              <span></span>
+              <span></span>
+            </span>
+            <span class="help-menu-text">Topics</span>
+          </button>
+        </div>
+        <nav id="help-topic-menu" class="help-topic-menu hidden" aria-label="Help topics">
+          <ul id="help-nav"></ul>
+        </nav>
+        <div class="help-panel-body">
+          <div id="help-content" class="help-content" tabindex="0"></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Toast notifications -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/uiController.js"></script>
+</body>
+
+</html>
